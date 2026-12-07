@@ -86,4 +86,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT
 
 ## License
 
-[MIT](LICENSE) © 2026 the Dopesheet Writer authors. FFmpeg, whisper.cpp and the models keep their own licenses.
+[MIT](LICENSE) © 2026 Jaime Alekos. FFmpeg, whisper.cpp and the models keep their own licenses.
