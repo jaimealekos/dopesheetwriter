@@ -1,11 +1,11 @@
 ﻿# Llena vendor\transcriber con las herramientas de transcripcion de Hispatrans
 # (ffmpeg, whisper.cpp y los modelos). Salta lo que ya existe con el mismo tamano.
 #
-# Uso:  powershell -ExecutionPolicy Bypass -File scripts\fetch-transcriber.ps1 [-Origen F:\code\github\hispatrans]
+# Uso:  powershell -ExecutionPolicy Bypass -File scripts\fetch-transcriber.ps1 [-Origen <ruta de hispatrans>]
 
 [CmdletBinding()]
 param(
-    [string]$Origen = 'F:\code\github\hispatrans'
+    [string]$Origen = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'hispatrans')
 )
 
 $ErrorActionPreference = 'Stop'

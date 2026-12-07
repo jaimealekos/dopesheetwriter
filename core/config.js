@@ -60,11 +60,11 @@ export const VOICE_VAD = { threshold: 0.5, minSpeechMs: 250, minSilenceMs: 100, 
 export const VOICE_TIMEOUT_MS = 60000; // por proceso (ffmpeg o detector), vídeo entero
 
 // Fracción mínima del plano con voz para que un corte largo cuente como entrevista.
-// Medido en BESTIA (2026-11-15): entrevista 0,85; vídeo con música 0,02; producto sin voz 0,00.
+// Medido: entrevista 0,85; vídeo con música 0,02; producto sin voz 0,00.
 export const INTERVIEW_MIN_VOICE = 0.3;
 
 // Estimación del tiempo de transcripción de un corte: fijo + proporcional a su duración.
-// Medido en BESTIA (32 hilos lógicos, whisper con 16): 20 s de audio → 12,1 s; 60 s → 23,8 s.
+// Medido (32 hilos lógicos, whisper con 16): 20 s de audio → 12,1 s; 60 s → 23,8 s.
 export const TRANSCRIBE_ESTIMATE_FIXED_SECONDS = 6.3;
 export const TRANSCRIBE_ESTIMATE_SECONDS_PER_SECOND = 0.29;
 

@@ -10,7 +10,7 @@ Plataformas: Windows 11 (objetivo) y macOS (mismo código, sin cambios de fuente
 - Electron 44.5.1 (proceso principal + renderer con `contextIsolation: true`, `sandbox: true`, preload `.cjs`). JavaScript ES modules (`"type": "module"`), sin framework ni paso de compilación en el renderer.
 - `fast-xml-parser` 5.11.2 (único paquete de producción; solo en `core/xml-shots.js`, que corre en el proceso principal).
 - Pruebas: `node --test` (runner integrado de Node 24), sin dependencias.
-- Empaquetado: `@electron/packager` 20.3.0 (devDependency). Sin instalador: la carpeta empaquetada se copia a `C:\jaime\apps\dopesheetwriter` (despliegue).
+- Empaquetado: `@electron/packager` 20.3.0 (devDependency). Sin instalador: la carpeta empaquetada se copia a `%LOCALAPPDATA%\dopesheetwriter` (despliegue).
 - Fotogramas y reproducción: elemento `<video>` de Chromium (H.264/AAC de los MP4 de agencia). Sin ffmpeg. Miniaturas con `<canvas>`.
 
 ## Reglas de dominio (fijadas con los ejemplos reales de AFP)

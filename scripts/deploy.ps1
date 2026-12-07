@@ -1,14 +1,14 @@
 # Despliegue de Dopesheet Writer: pruebas, empaquetado para Windows y copia
 # espejo de la carpeta empaquetada al destino. Cierra antes la app si corre.
 # El empaquetado se hace en una copia local (-Compilacion) porque Windows no carga
-# los binarios nativos de las herramientas desde la unidad de red F:.
+# los binarios nativos de las herramientas desde una unidad de red.
 #
 # Uso:  powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1 [-Destino <ruta>] [-Compilacion <ruta>]
 
 [CmdletBinding()]
 param(
-    [string]$Destino = 'C:\jaime\apps\dopesheetwriter',
-    [string]$Compilacion = 'C:\temp\dsw-build'
+    [string]$Destino = (Join-Path $env:LOCALAPPDATA 'dopesheetwriter'),
+    [string]$Compilacion = (Join-Path $env:TEMP 'dsw-build')
 )
 
 $ErrorActionPreference = 'Stop'
