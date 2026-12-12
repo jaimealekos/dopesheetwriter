@@ -519,6 +519,7 @@
   position: relative;
   height: var(--size-timeline-hit);
   cursor: pointer;
+  user-select: none;
 }
 
 .player__timeline:focus-visible {
@@ -567,6 +568,22 @@
   transform: translate(-50%, -50%);
   background: var(--color-cut);
   pointer-events: none;
+}
+
+.player__done {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-half);
+  left: 0;
+  height: var(--size-done-h);
+  pointer-events: none;
+}
+
+.player__done-shot {
+  position: absolute;
+  height: 100%;
+  background: var(--color-success);
+  border-radius: var(--radius-pill);
 }
 
 .player__playhead {

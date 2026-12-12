@@ -21,6 +21,7 @@ export function mount(root: HTMLElement, o: {
 }): {
   load(o: { url: string, name: string }): Promise<{ duration: number, width: number, height: number }>,   // rechaza con VideoError
   setShots(shots: Shot[], fps: number, totalFrames: number): void,  // se puede llamar de nuevo al cambiar las entrevistas
+  refreshCompletions(shots: Shot[]): void,       // sustituye los planos y repinta solo la línea de completos
   selectShot(number: number, o?: { play?: boolean }): void,          // sitúa en el primer fotograma del plano; con play, reproduce
   togglePlay(): void,
   replayShot(): void,
@@ -39,7 +40,7 @@ export function mount(root: HTMLElement, o: {
 - `stepFrame`: suma y limita a `[0, totalFrames - 1]`.
 
 ### `mount`
-Construye en `root` la estructura de 6.5 con las clases del diseño (`player__stage`, `player__video`, `player__overlay`, `player__controls`, `player__timeline` y sus hijos, `player__bar`, botones prev/play/next, `player__time`, `player__shot-label`, conmutador «Stop at end of shot» (`createSwitch`, activado por defecto), `volume`). Iconos y tooltips con `renderer/ui-kit.js` (`tooltip` con atajos: «Previous shot» `Alt+↑`, «Play»/«Pause» `Space`, «Next shot» `Alt+↓`). Comportamiento:
+Construye en `root` la estructura de 6.5 con las clases del diseño (`player__stage`, `player__video`, `player__overlay`, `player__controls`, `player__timeline` y sus hijos, `player__bar`, botones prev/play/next, `player__time`, `player__shot-label`, conmutador «Stop at end of shot» (`createSwitch`, activado por defecto), `volume`). Dentro de `player__timeline`, tras `player__cuts` y antes del playhead, va `player__done` (`aria-hidden="true"`): segunda línea bajo la pista con un `span.player__done-shot` por plano completo (`isShotComplete`), situado con `left`/`width` en % igual que `player__shot-range`. Iconos y tooltips con `renderer/ui-kit.js` (`tooltip` con atajos: «Previous shot» `Alt+↑`, «Play»/«Pause» `Space`, «Next shot» `Alt+↓`). Comportamiento:
 - Tiempo = fotograma / fps. Timecode mostrado con `formatTimecode(video.currentTime, fps)` (de `core/timecode.js`) y duración total con `formatTimecode(totalFrames / fps, fps)`; se actualiza con `requestVideoFrameCallback` si existe, si no con `timeupdate`.
 - Plano actual = `shotAtFrame(shots, frameActual)`; cuando cambia, actualiza la etiqueta, el tramo `player__shot-range` (de su `startFrame` a su `endFrame`, en %), y llama `onShotChange`.
 - `selectShot(n, {play})`: pausa, `video.currentTime = frameSeekTime(startFrame, fps)`, y si `play` reproduce. Nunca llama a `onShotChange` si el plano ya era el actual.
@@ -50,6 +51,7 @@ Construye en `root` la estructura de 6.5 con las clases del diseño (`player__st
 - Volumen y silencio: `input[type=range]` 0–1 (paso 0.01) y botón mute con `aria-pressed`; estado mudo con clase `is-muted` en `.volume`.
 - Estados: `player__stage` con `is-loading` hasta `load` resuelto; en error de `load`, `is-error` con icono y texto del diseño (el banner lo pone `app`). Un error del elemento durante la reproducción → `onError`.
 - `load({url, name})`: usa `probeVideo` de `renderer/frames.js`; asigna `video.src = url` y `aria-label="Video: <name>"`; devuelve metadatos. `destroy`: quita listeners, pausa, libera `src`.
+- `setShots` repinta la línea de completos. `refreshCompletions(shots)` sustituye `state.shots` por el array recibido y repinta solo esa línea: no toca plano actual, playhead ni reproducción.
 - Sin `setShots` previo, los controles de plano no hacen nada.
 
 ## Errores
@@ -57,7 +59,7 @@ Construye en `root` la estructura de 6.5 con las clases del diseño (`player__st
 - Los rechazos de `load` son `VideoError` (de `frames.js`).
 
 ## Dependencias
-- Internas: `renderer/ui-kit.js`, `renderer/frames.js`, `core/timecode.js`, `core/shot-model.js` (`soundbiteIndex`). Externas: ninguna.
+- Internas: `renderer/ui-kit.js`, `renderer/frames.js`, `core/timecode.js`, `core/shot-model.js` (`soundbiteIndex`, `isShotComplete`). Externas: ninguna.
 
 ## Criterio de aceptación
 1. `shotAtFrame` con planos `[0-100, 100-250, 260-400]`: frame 0 → 1; 99 → 1; 100 → 2; 255 → 2 (hueco); 260 → 3; 9999 → 3; lista vacía → 0.
@@ -65,6 +67,7 @@ Construye en `root` la estructura de 6.5 con las clases del diseño (`player__st
 3. `percentOf(50,200)` → 25; negativo → 0; > total → 100; total 0 → 0.
 4. `stepFrame(0,-1,100)` → 0; `(99,1,100)` → 99; `(10,25,100)` → 35.
 5. El módulo se importa en Node sin lanzar.
+6. La línea `player__done` pinta un `player__done-shot` por plano completo y solo por esos, con `left`/`width` en % del plano; sin planos completos queda sin hijos; `refreshCompletions` actualiza las marcas sin cambiar `getCurrentShot`.
 
 ## Comando de pruebas
 `node --test test/player.test.js`
@@ -76,3 +79,4 @@ Construye en `root` la estructura de 6.5 con las clases del diseño (`player__st
 - Mover la posición en la barra (soltar el puntero o las teclas de salto) deja el vídeo reproduciendo, tanto si estaba en play como en pausa, siempre que haya vídeo cargado y planos (misma condición que `togglePlay`). `updateCurrentShot` se ejecuta antes de `play()`, de modo que «Stop at end» no para al caer en otro plano.
 - Cancelar el gesto de la barra (`pointercancel`) se trata como soltar (`pointerup`): reanuda.
 - Si el salto de teclado deja el último fotograma (`totalFrames - 1`) no se reanuda: reproducir ahí pararía de inmediato.
+- La barra no es seleccionable y cancela `dragstart`: el gesto no se convierte en un arrastre nativo que abriría la capa de soltar ficheros ni perdería el `pointerup`.

@@ -115,12 +115,13 @@
   --size-filmstrip: 128px;
   --size-thumb-w: 128px;
   --size-thumb-h: 72px;
-  --size-player-controls: 72px;
-  --size-timeline-hit: 20px;
+  --size-player-controls: 76px;
+  --size-timeline-hit: 28px;
   --size-track: 4px;
   --size-track-hover: 6px;
   --size-cut-h: 12px;
   --size-playhead: 12px;
+  --size-done-h: 3px;
   --size-control: 32px;       /* botones, chips, icon-buttons, segmentado: objetivo mínimo */
   --size-field: 36px;         /* input y select */
   --size-play: 40px;

@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [SemVer](https://semver.org/).
 
+## [1.1.1] - 2026-12-12
+
+### Added
+- A second lane under the player timeline marks the cuts already annotated: description and shot size for image shots; name, gender and language for interviews. It stays invisible until there is something to mark and updates on every edit.
+
+### Fixed
+- Dragging the playhead could start a native drag, show the “drop to replace the video or XML” overlay and leave the video paused. The timeline is no longer selectable and only drags that carry files activate the drop targets.
+
 ## [1.1.0] - 2026-11-15
 
 ### Added
@@ -24,5 +32,6 @@ First public release.
 - Translation Spanish ⇄ English; Translate all.
 - Live preview, autosaved drafts, agency `.txt` output.
 
+[1.1.1]: https://github.com/jaimealekos/dopesheetwriter/releases/tag/v1.1.1
 [1.1.0]: https://github.com/jaimealekos/dopesheetwriter/releases/tag/v1.1.0
 [1.0.0]: https://github.com/jaimealekos/dopesheetwriter/releases/tag/v1.0.0

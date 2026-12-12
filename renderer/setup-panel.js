@@ -35,6 +35,12 @@ export function classifyDrop(files) {
   return { video, xml, rejected };
 }
 
+/** true si el arrastre trae ficheros del sistema (el único que la app acepta). */
+export function isFileDrag(event) {
+  const types = event && event.dataTransfer ? event.dataTransfer.types : null;
+  return types ? Array.from(types).includes('Files') : false;
+}
+
 // Último componente de una ruta, con / o \.
 export function baseName(path) {
   return String(path).split(/[\\/]/).pop();
@@ -145,6 +151,7 @@ function buildDropzone(kind, o) {
   }
 
   section.addEventListener('dragover', (event) => {
+    if (!isFileDrag(event)) return;
     event.preventDefault();
     if (loading) return;
     section.classList.add('is-dragover');

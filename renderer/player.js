@@ -5,7 +5,7 @@
 import { el, icon, tooltip, createSwitch, spinner } from './ui-kit.js';
 import { probeVideo, VideoError, classifyMediaError } from './frames.js';
 import { formatTimecode, frameSeekTime } from '../core/timecode.js';
-import { soundbiteIndex } from '../core/shot-model.js';
+import { soundbiteIndex, isShotComplete } from '../core/shot-model.js';
 
 /** Número del plano que contiene `frame`; 0 si no hay planos. */
 export function shotAtFrame(shots, frame) {
@@ -78,9 +78,10 @@ export function mount(root, options) {
   const track = el('div', { class: 'player__track' });
   const shotRange = el('div', { class: 'player__shot-range' });
   const cuts = el('div', { class: 'player__cuts' });
+  const done = el('div', { class: 'player__done', 'aria-hidden': 'true' });
   const playhead = el('div', { class: 'player__playhead' });
   const hoverTime = el('div', { class: 'player__hover-time', hidden: true });
-  timeline.append(track, shotRange, cuts, playhead, hoverTime);
+  timeline.append(track, shotRange, cuts, done, playhead, hoverTime);
 
   const prevBtn = el('button', { type: 'button', class: 'icon-button player__prev', 'aria-label': 'Previous shot' });
   prevBtn.append(icon('shot-prev', 'player'));
@@ -279,6 +280,20 @@ export function mount(root, options) {
     }
   }
 
+  // Segunda línea bajo la pista: un tramo por plano con la anotación completa.
+  function renderDone() {
+    done.replaceChildren();
+    for (const shot of state.shots) {
+      if (!isShotComplete(shot)) continue;
+      const start = percentOf(shot.startFrame, state.totalFrames);
+      const end = percentOf(shot.endFrame, state.totalFrames);
+      const mark = el('span', { class: 'player__done-shot' });
+      mark.style.left = `${start}%`;
+      mark.style.width = `${Math.max(end - start, 0)}%`;
+      done.append(mark);
+    }
+  }
+
   function showLoadingOverlay() {
     overlay.replaceChildren(spinner('player'));
   }
@@ -300,6 +315,7 @@ export function mount(root, options) {
     timeline.setAttribute('aria-valuemax', String(seconds));
     durationEl.textContent = ` / ${formatTimecode(seconds, fps || 1)}`;
     renderCuts();
+    renderDone();
     if (state.shots.length === 0) {
       state.currentShot = 0;
     } else {
@@ -307,6 +323,12 @@ export function mount(root, options) {
     }
     refreshShotUI();
     updateTime();
+  }
+
+  // Repinta solo la línea de completos: no toca plano actual, playhead ni reproducción.
+  function refreshCompletions(shots) {
+    state.shots = shots;
+    renderDone();
   }
 
   function selectShot(number, o = {}) {
@@ -469,6 +491,9 @@ export function mount(root, options) {
   timeline.addEventListener('pointerleave', () => {
     hoverTime.hidden = true;
   });
+  // Un arrastre que empiece en la barra no debe volverse un arrastre nativo: abriría
+  // la capa de soltar ficheros y el gesto perdería el pointerup (el vídeo quedaría en pausa).
+  timeline.addEventListener('dragstart', (event) => event.preventDefault());
 
   function previousCut(frame) {
     let result = 0;
@@ -536,6 +561,7 @@ export function mount(root, options) {
   return {
     load,
     setShots,
+    refreshCompletions,
     selectShot,
     togglePlay,
     replayShot,

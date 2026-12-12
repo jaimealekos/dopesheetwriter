@@ -4,7 +4,7 @@
 import { createShots } from '../core/shot-model.js';
 import { checkVideoMatch } from '../core/video-match.js';
 import { formatTimecode } from '../core/timecode.js';
-import { baseName, videoMeta, xmlMeta, classifyDrop } from './setup-panel.js';
+import { baseName, videoMeta, xmlMeta, classifyDrop, isFileDrag } from './setup-panel.js';
 import { bannerCopy } from './feedback.js';
 import { extractFrames } from './frames.js';
 import { applyDraftToShots, draftHeader, hasAnnotations, countAnnotated } from './state.js';
@@ -294,8 +294,11 @@ export function createLoadFlow(ctx) {
   function attachDropTargets() {
     let depth = 0;
 
-    document.addEventListener('dragover', (event) => event.preventDefault());
+    document.addEventListener('dragover', (event) => {
+      if (isFileDrag(event)) event.preventDefault();
+    });
     document.addEventListener('dragenter', (event) => {
+      if (!isFileDrag(event)) return;
       event.preventDefault();
       depth += 1;
       setDragActive(true);
@@ -308,6 +311,7 @@ export function createLoadFlow(ctx) {
       event.preventDefault();
       depth = 0;
       setDragActive(false);
+      if (!isFileDrag(event)) return;
       // Las zonas de inicio ya reparten el fichero por su cuenta.
       if (event.target.closest && event.target.closest('.dropzone')) return;
       handleDroppedFiles([...event.dataTransfer.files]).catch((error) => {

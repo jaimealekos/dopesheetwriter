@@ -4,23 +4,41 @@ import assert from 'node:assert/strict';
 
 import { shotAtFrame, shotLabel, percentOf, stepFrame, mount } from '../renderer/player.js';
 
-// Planos de prueba con un hueco entre el 250 y el 260.
+// Planos de prueba con un hueco entre el 250 y el 260; el 2 queda incompleto.
 function shotsWithHole() {
   return [
-    { number: 1, startFrame: 0, endFrame: 100, interview: false },
-    { number: 2, startFrame: 100, endFrame: 250, interview: false },
-    { number: 3, startFrame: 260, endFrame: 400, interview: false },
+    { number: 1, startFrame: 0, endFrame: 100, size: 'Wide', movement: '', description: 'Plano uno', interview: false },
+    { number: 2, startFrame: 100, endFrame: 250, size: '', movement: '', description: 'Plano dos', interview: false },
+    { number: 3, startFrame: 260, endFrame: 400, size: 'Close', movement: '', description: 'Plano tres', interview: false },
   ];
 }
 
-// 26 planos con las dos últimas entrevistas.
+// 26 planos completos con las dos últimas entrevistas.
 function shotsWithInterviews() {
-  return Array.from({ length: 26 }, (_, index) => ({
-    number: index + 1,
-    startFrame: index * 100,
-    endFrame: index * 100 + 99,
-    interview: index + 1 >= 24,
-  }));
+  return Array.from({ length: 26 }, (_, index) => {
+    const interview = index + 1 >= 24;
+    const shot = {
+      number: index + 1,
+      startFrame: index * 100,
+      endFrame: index * 100 + 99,
+      size: 'Wide',
+      movement: '',
+      description: 'Plano',
+      interview,
+    };
+    if (interview) {
+      shot.soundbite = { name: 'Ana', profession: '', age: '', language: 'Spanish', gender: 'Female', translation: '', original: '' };
+    }
+    return shot;
+  });
+}
+
+// Dos planos de imagen sin anotar: ninguno está completo.
+function shotsIncomplete() {
+  return [
+    { number: 1, startFrame: 0, endFrame: 100, size: '', movement: '', description: '', interview: false },
+    { number: 2, startFrame: 100, endFrame: 200, size: '', movement: '', description: '', interview: false },
+  ];
 }
 
 test('shotAtFrame devuelve el plano por startFrame, con hueco y extremos', () => {
@@ -245,6 +263,14 @@ function findByClass(node, className) {
   return null;
 }
 
+function findAllByClass(node, className) {
+  const found = node._classes?.has(className) ? [node] : [];
+  for (const child of node.children ?? []) {
+    found.push(...findAllByClass(child, className));
+  }
+  return found;
+}
+
 function mountPlayer() {
   globalThis.document = fakeDocument();
   globalThis.window = { innerWidth: 1200 };
@@ -348,6 +374,19 @@ test('la barra: cancelar el gesto reanuda como al soltar', async () => {
   assert.equal(harness.player.isPlaying(), true);
 });
 
+test('la barra: cancela el dragstart para no iniciar arrastres nativos', async () => {
+  const harness = await loadPlayer();
+  let prevented = false;
+
+  harness.timeline.dispatch('dragstart', {
+    preventDefault: () => {
+      prevented = true;
+    },
+  });
+
+  assert.equal(prevented, true);
+});
+
 test('la barra: sin vídeo cargado no reproduce al soltar ni con PageDown', async () => {
   const harness = mountPlayer();
   harness.player.setShots(SHOTS, FPS, TOTAL_FRAMES);
@@ -367,4 +406,52 @@ test('la barra: sin planos no reproduce', async () => {
   pressKey(harness.timeline, 'PageDown');
 
   assert.equal(harness.player.isPlaying(), false);
+});
+
+// --- línea de planos completos bajo la pista ------------------------------
+
+test('setShots pinta una marca por plano completo y solo por esos', async () => {
+  const harness = await loadPlayer();
+  const done = findByClass(harness.timeline, 'player__done');
+  const marks = findAllByClass(done, 'player__done-shot');
+
+  assert.equal(marks.length, 2);
+  assert.equal(marks[0].style.left, '0%');
+  assert.equal(marks[0].style.width, '25%');
+  assert.equal(marks[1].style.left, '65%');
+  assert.equal(marks[1].style.width, '35%');
+});
+
+test('sin planos completos la línea de completos queda vacía', async () => {
+  const harness = await loadPlayer({ shots: shotsIncomplete() });
+  const done = findByClass(harness.timeline, 'player__done');
+
+  assert.equal(done.children.length, 0);
+  assert.equal(findAllByClass(done, 'player__done-shot').length, 0);
+});
+
+test('refreshCompletions repinta las marcas sin cambiar el plano actual', async () => {
+  const harness = await loadPlayer({ shots: shotsIncomplete() });
+  harness.player.selectShot(2);
+  const done = findByClass(harness.timeline, 'player__done');
+  assert.equal(findAllByClass(done, 'player__done-shot').length, 0);
+
+  const completed = shotsIncomplete().map((shot) => ({ ...shot, size: 'Wide', description: 'Plano' }));
+  harness.player.refreshCompletions(completed);
+
+  assert.equal(findAllByClass(done, 'player__done-shot').length, 2);
+  assert.equal(harness.player.getCurrentShot(), 2);
+});
+
+test('refreshCompletions borra las marcas antiguas al dejar de estar completos', async () => {
+  const harness = await loadPlayer({ shots: shotsIncomplete() });
+  const done = findByClass(harness.timeline, 'player__done');
+  const completed = shotsIncomplete().map((shot) => ({ ...shot, size: 'Wide', description: 'Plano' }));
+
+  harness.player.refreshCompletions(completed);
+  assert.equal(findAllByClass(done, 'player__done-shot').length, 2);
+
+  harness.player.refreshCompletions(shotsIncomplete());
+
+  assert.equal(findAllByClass(done, 'player__done-shot').length, 0);
 });

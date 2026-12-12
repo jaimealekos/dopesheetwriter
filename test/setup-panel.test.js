@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   classifyFile,
   classifyDrop,
+  isFileDrag,
   baseName,
   headerErrors,
   videoMeta,
@@ -34,6 +35,19 @@ test('classifyDrop sin ficheros válidos devuelve null y todos rechazados', () =
   assert.equal(result.video, null);
   assert.equal(result.xml, null);
   assert.deepEqual(result.rejected, ['nota.txt']);
+});
+
+test('isFileDrag acepta solo arrastres con ficheros del sistema', () => {
+  assert.equal(isFileDrag({ dataTransfer: { types: ['Files'] } }), true);
+  assert.equal(isFileDrag({ dataTransfer: { types: ['Files', 'text/plain'] } }), true);
+});
+
+test('isFileDrag ignora arrastres internos y eventos sin dataTransfer', () => {
+  assert.equal(isFileDrag({ dataTransfer: { types: ['text/plain'] } }), false);
+  assert.equal(isFileDrag({ dataTransfer: { types: [] } }), false);
+  assert.equal(isFileDrag({ dataTransfer: null }), false);
+  assert.equal(isFileDrag({}), false);
+  assert.equal(isFileDrag(null), false);
 });
 
 test('baseName extrae el último componente con / o \\', () => {

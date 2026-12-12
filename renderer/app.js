@@ -345,6 +345,7 @@ function refreshAll() {
   editor.setVideoLoaded(state.video.loaded);
 
   filmstrip.refreshStatus(state.shots);
+  player.refreshCompletions(state.shots);
   filmstrip.setSelected(state.selected);
 
   editor.render({

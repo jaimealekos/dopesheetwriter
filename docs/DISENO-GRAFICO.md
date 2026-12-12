@@ -110,12 +110,13 @@ La interfaz está en inglés (`<html lang="en">`). Las etiquetas «Examinar», �
   --size-filmstrip: 128px;
   --size-thumb-w: 128px;
   --size-thumb-h: 72px;
-  --size-player-controls: 72px;
-  --size-timeline-hit: 20px;
+  --size-player-controls: 76px;
+  --size-timeline-hit: 28px;
   --size-track: 4px;
   --size-track-hover: 6px;
   --size-cut-h: 12px;
   --size-playhead: 12px;
+  --size-done-h: 3px;
   --size-control: 32px;       /* botones, chips, icon-buttons, segmentado: objetivo mínimo */
   --size-field: 36px;         /* input y select */
   --size-play: 40px;
@@ -342,7 +343,7 @@ Ventana Electron: `minWidth 1100` (**sustituido: 1280, ver 13.1**), `minHeight 7
 ├── .workspace__main   (main)   padding 16px; grid-template-rows: minmax(0, 1fr) var(--size-filmstrip); row-gap 12px
 │   ├── .player                 flex column
 │   │   ├── .player__stage      flex 1; min-height 0; fondo --color-video; radius 8px 8px 0 0
-│   │   └── .player__controls   72px; surface; radius 0 0 8px 8px; borde 1px border (sin borde superior)
+│   │   └── .player__controls   76px; surface; radius 0 0 8px 8px; borde 1px border (sin borde superior)
 │   └── .filmstrip              128px
 └── .sidebar           (aside)  surface; borde izquierdo 1px border; flex column; min-height 0
     ├── .header-fields          alto natural (~180px); borde inferior 1px border
@@ -586,6 +587,8 @@ section.player  aria-label="Player"
     │   ├── div.player__shot-range     tramo del plano actual; mismo alto y radio que la pista; fondo accent
     │   ├── div.player__cuts
     │   │   └── span.player__cut        1×12 px, fondo cut, centrado sobre la pista; left = % del corte
+    │   ├── div.player__done           aria-hidden=true; segunda línea, alto 3px, bottom 2px; invisible sin planos completos
+    │   │   └── span.player__done-shot  tramo de un plano completo; height 100%, fondo success, radius-pill; left y width en %
     │   ├── div.player__playhead       12×12 (14×14 con hover o foco), radius-pill, fondo playhead, box-shadow 0 0 0 2px var(--color-surface)
     │   └── div.player__hover-time     tooltip con el timecode bajo el puntero: mono-sm, fondo raised, borde border, shadow-2, radius-sm, padding 2px 6px, 8px por encima
     └── div.player__bar          alto 44px; flex; align center
@@ -605,7 +608,9 @@ section.player  aria-label="Player"
 ```
 Qué se oculta en `.player__bar` según el ancho: **sustituido por 13.1.5** (consultas de contenedor).
 
-Barra de progreso: altura de acierto 20px sobre toda la anchura. Clic o arrastre: salta. Teclado con foco en la barra: ←/→ un fotograma; Mayús+←/→ un segundo; RePág/AvPág corte anterior/siguiente; Inicio/Fin. Las marcas de corte no reciben foco. El tramo del plano actual se mueve al cambiar de plano sin transición (precisión antes que suavidad).
+Barra de progreso: altura de acierto 28px sobre toda la anchura. Clic o arrastre: salta. Teclado con foco en la barra: ←/→ un fotograma; Mayús+←/→ un segundo; RePág/AvPág corte anterior/siguiente; Inicio/Fin. Las marcas de corte no reciben foco. El tramo del plano actual se mueve al cambiar de plano sin transición (precisión antes que suavidad).
+
+Segunda línea bajo la pista (`player__done`): alto 3px, anclada a 2px del borde inferior del área de la barra. Marca con tramos en `--color-success` los planos cuya anotación está completa (imagen: tamaño y descripción; entrevista: nombre, género e idioma), alineados con su `startFrame`/`endFrame` en %. Queda invisible mientras no haya ningún plano completo y no es interactiva (`pointer-events: none`, `aria-hidden="true"`). Se repinta con cada edición.
 
 Botón play: hover fondo play-hover; activo `transform: scale(0.96)`; foco visible anillo con offset 2px. «Stop at end of shot» encendido: al llegar al final del plano se pausa en su último fotograma.
 
